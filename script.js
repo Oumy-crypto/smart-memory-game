@@ -2,6 +2,9 @@
 const gameBoard = document.getElementById('game-board');
 const victoryScreen = document.getElementById('victory-screen');
 const restartBtn = document.getElementById('restart-btn');
+const movesDisplay = document.getElementById('moves');
+const feedbackText = document.getElementById('feedback-text');
+
 
 // Array of card symbols (using emojis for simplicity)
 const cardSymbols = ['🍎', '🍌', '🍒', '🍇', '🍉', '🍓', '🥑', '🍍'];
@@ -12,6 +15,7 @@ let hasFlippedCard = false;
 let lockBoard = false;
 let firstCard, secondCard;
 let matchedPairs = 0;
+let moves = 0; // Variable to track player's moves
 
 // Initialize the game
 function initGame() {
@@ -19,6 +23,8 @@ function initGame() {
     gameBoard.innerHTML = '';
     victoryScreen.classList.add('hidden');
     matchedPairs = 0;
+    moves = 0;
+    movesDisplay.innerText = moves; // Reset moves display to 0
     hasFlippedCard = false;
     lockBoard = false;
     firstCard = null;
@@ -69,6 +75,11 @@ function flipCard() {
 
     // Second click
     secondCard = this;
+
+    // Update moves counter every time 2 cards are flipped
+    moves++;
+    movesDisplay.innerText = moves;
+
     checkForMatch();
 }
 
@@ -86,14 +97,31 @@ function disableCards() {
     
     matchedPairs++;
 
-    // Check if all pairs are matched (Win condition)
+// Check if all pairs are matched (Win condition)
     if (matchedPairs === cardSymbols.length) {
-        setTimeout(() => {
-            victoryScreen.classList.remove('hidden');
-        }, 500);
+        showVictoryScreen(); // We call the new function here!
     }
 
     resetBoard();
+}
+
+// Handle the victory screen and performance feedback
+function showVictoryScreen() {
+    // Determine feedback based on the number of moves
+    let feedback = "";
+    if (moves <= 10) {
+        feedback = "Incroyable ! Tu as une mémoire de robot ! 🤖";
+    } else if (moves <= 15) {
+        feedback = "Très bonne partie, t'as géré ! 🔥";
+    } else {
+        feedback = "Tu as gagné, mais tu peux faire mieux niveau mémoire ! 🐢";
+    }
+
+    feedbackText.innerText = feedback;
+
+    setTimeout(() => {
+        victoryScreen.classList.remove('hidden');
+    }, 500);
 }
 
 // If not a match, unflip them after a short delay
