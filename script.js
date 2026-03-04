@@ -4,6 +4,7 @@ const victoryScreen = document.getElementById('victory-screen');
 const restartBtn = document.getElementById('restart-btn');
 const movesDisplay = document.getElementById('moves');
 const feedbackText = document.getElementById('feedback-text');
+const timeDisplay = document.getElementById('time')
 
 
 // Array of card symbols (using emojis for simplicity)
@@ -16,6 +17,9 @@ let lockBoard = false;
 let firstCard, secondCard;
 let matchedPairs = 0;
 let moves = 0; // Variable to track player's moves
+let seconds = 0;
+let minutes = 0;
+let timeInterval = null; // Variable for the timer
 
 // Initialize the game
 function initGame() {
@@ -25,6 +29,14 @@ function initGame() {
     matchedPairs = 0;
     moves = 0;
     movesDisplay.innerText = moves; // Reset moves display to 0
+
+    // Reset Timer
+    clearInterval(timeInterval);
+    seconds = 0;
+    minutes = 0;
+    timeDisplay.innerText = "00:00";
+    timeInterval = null;
+
     hasFlippedCard = false;
     lockBoard = false;
     firstCard = null;
@@ -50,6 +62,26 @@ function initGame() {
     });
 }
 
+// Timer function
+function startTimer() {
+    // Prevent the timer from starting multiple times
+    if (timeInterval !== null) return; 
+
+    timeInterval = setInterval(() => {
+        seconds++;
+        if (seconds === 60) {
+            minutes++;
+            seconds = 0;
+        }
+
+        // Format the time as MM:SS
+        const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
+        const formattedSeconds = seconds < 10 ? `0${seconds}` : seconds;
+        
+        timeDisplay.innerText = `${formattedMinutes}:${formattedSeconds}`;
+    }, 1000);
+}
+
 // Fisher-Yates shuffle algorithm
 function shuffle(array) {
     for (let i = array.length - 1; i > 0; i--) {
@@ -63,6 +95,9 @@ function flipCard() {
     // Prevent flipping more than 2 cards or clicking the same card twice
     if (lockBoard) return;
     if (this === firstCard) return;
+
+    // Start the timer on the first interaction
+    startTimer();
 
     this.classList.add('flip');
 
@@ -107,14 +142,21 @@ function disableCards() {
 
 // Handle the victory screen and performance feedback
 function showVictoryScreen() {
-    // Determine feedback based on the number of moves
+    // Stop the timer
+    clearInterval(timeInterval);
+    
     let feedback = "";
+    const victoryTitle = document.querySelector('#victory-screen h2');
+
     if (moves <= 10) {
-        feedback = "Incroyable ! Tu as une mémoire de robot ! 🤖";
+        victoryTitle.innerText = "Félicitations ! 🎉";
+        feedback = `Incroyable ! Tu as une mémoire de robot ! 🤖 Terminé en ${minutes}m et ${seconds}s`;
     } else if (moves <= 15) {
-        feedback = "Très bonne partie, t'as géré ! 🔥";
+        victoryTitle.innerText = "Bien joué ! 👍";
+        feedback = `Très bonne partie, t'as géré ! 🔥 Terminé en ${minutes}m et ${seconds}s`;
     } else {
-        feedback = "Tu as gagné, mais tu peux faire mieux niveau mémoire ! 🐢";
+        victoryTitle.innerText = "Ouf, c'était laborieux ! 😅";
+        feedback = `Tu as gagné, mais tu peux faire mieux niveau mémoire ! 🐢 Terminé en ${minutes}m et ${seconds}s`;
     }
 
     feedbackText.innerText = feedback;
